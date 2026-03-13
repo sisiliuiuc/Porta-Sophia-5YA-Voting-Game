@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Porta Sophia — Stakeholder Vote</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --dark: #0c1a10;
+    --mid: #152d1f;
+    --rich: #1e4230;
+    --gold: #c9a84c;
+    --gold-light: #e2c06a;
+    --gold-dim: #8f6e28;
+    --cream: #fdf8ee;
+    --muted: rgba(253,248,238,0.65);
+    --subtle: rgba(253,248,238,0.38);
+    --green-accent: #4aaa72;
+    --blue-accent: #5a9ec9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--mid) 0%, var(--dark) 55%, #070f09 100%);
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--cream);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+  .header-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 10px;
+  }
+  .divider-line {
+    height: 1px; flex: 1; max-width: 60px;
+  }
+  .divider-line.left { background: linear-gradient(to right, transparent, var(--gold-dim)); }
+  .divider-line.right { background: linear-gradient(to left, transparent, var(--gold-dim)); }
+  .divider-icon { color: var(--gold); font-size: 14px; }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Passcode */
+  .passcode-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px; font-weight: 700; color: var(--cream);
+    margin: 24px 0 6px; line-height: 1.2;
+  }
+  .passcode-subtitle {
+    color: var(--muted); font-size: 14px; margin-bottom: 28px; line-height: 1.5;
+  }
+  .passcode-input {
+    width: 160px; padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(201,168,76,0.35);
+    border-radius: 10px; color: var(--cream);
+    font-size: 28px; font-family: 'Inter', sans-serif;
+    font-weight: 700; letter-spacing: 12px;
+    text-align: center; outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 16px;
+  }
+  .passcode-input::placeholder { color: var(--subtle); font-size: 16px; letter-spacing: 2px; }
+  .passcode-input:focus { border-color: var(--gold); }
+  .passcode-error {
+    color: #c4663a; font-size: 13px; font-weight: 600;
+    margin-bottom: 12px; min-height: 20px;
+  }
+  .passcode-icon { font-size: 48px; margin-top: 20px; }
+
+  /* Intro */
+  .intro-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px; font-weight: 700; color: var(--cream);
+    margin: 12px 0 4px; line-height: 1.2;
+  }
+  .intro-subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px; font-weight: 400; color: var(--gold);
+    letter-spacing: 0.5px; margin-bottom: 16px;
+  }
+  .intro-desc {
+    color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 24px;
+  }
+  .info-card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 12px; padding: 16px; margin-bottom: 24px;
+  }
+  .info-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .info-row:last-child { margin-bottom: 0; }
+  .info-icon { font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+  .info-label { color: var(--cream); font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .info-desc { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* Name input */
+  .name-input {
+    width: 100%; padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(201,168,76,0.35);
+    border-radius: 10px; color: var(--cream);
+    font-size: 16px; font-family: 'Inter', sans-serif;
+    outline: none; transition: border-color 0.2s;
+    margin-bottom: 16px;
+  }
+  .name-input::placeholder { color: var(--subtle); }
+  .name-input:focus { border-color: var(--gold); }
+
+  /* Buttons */
+  .btn-gold {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--dark); border: none; border-radius: 10px;
+    padding: 14px 24px; font-size: 15px; font-weight: 700;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(201,168,76,0.3);
+    transition: transform 0.15s, opacity 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn-gold:active { transform: scale(0.97); }
+  .btn-gold:disabled { opacity: 0.4; cursor: default; }
+
+  .btn-outline {
+    background: transparent; color: var(--cream);
+    border: 1.5px solid var(--gold-dim); border-radius: 10px;
+    padding: 12px 20px; font-size: 14px; font-weight: 600;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+  }
+
+  /* Progress */
+  .progress-bar {
+    margin-bottom: 16px;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between; margin-bottom: 6px;
+  }
+  .progress-label {
+    color: var(--gold); font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .progress-count { color: var(--subtle); font-size: 10px; }
+  .progress-track {
+    height: 4px; background: rgba(255,255,255,0.08);
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(to right, var(--gold-dim), var(--gold));
+    transition: width 0.4s ease;
+  }
+
+  /* Category card */
+  .category-card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 14px; padding: 20px; margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .cat-header {
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;
+  }
+  .cat-emoji { font-size: 34px; line-height: 1; }
+  .cat-area-label {
+    color: var(--gold); font-size: 9px; letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 2px; font-weight: 700;
+  }
+  .cat-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 20px; font-weight: 700; color: var(--cream);
+  }
+  .cat-desc-label {
+    color: var(--subtle); font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .cat-desc {
+    color: var(--muted); font-size: 13px; line-height: 1.65;
+  }
+  .cat-divider {
+    height: 1px; background: rgba(201,168,76,0.2); margin: 14px 0;
+  }
+
+  /* Vote section */
+  .vote-section {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .vote-question {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  .vote-question.mission { color: #4aaa72; }
+  .vote-question.interest { color: #5a9ec9; }
+  .vote-question span { font-size: 15px; }
+
+  .vote-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .vote-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 10px;
+    border: 1.5px solid rgba(201,168,76,0.18);
+    background: rgba(255,255,255,0.04);
+    color: var(--muted); font-size: 14px; font-weight: 500;
+    font-family: 'Inter', sans-serif; cursor: pointer;
+    transition: all 0.18s; text-align: left; width: 100%;
+  }
+  .vote-btn .dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(201,168,76,0.3);
+    flex-shrink: 0; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vote-btn.selected { color: #fff; font-weight: 700; transform: scale(1.02); }
+  .vote-btn.selected .dot { border-color: transparent; }
+  .vote-btn.selected .dot::after {
+    content: '\2713'; color: #fff; font-size: 12px; font-weight: 700;
+  }
+
+  .vote-btn.mission-3.selected { border-color: #1a7a3a; background: #1a7a3a; box-shadow: 0 3px 14px rgba(26,122,58,0.3); }
+  .vote-btn.mission-3.selected .dot { background: rgba(255,255,255,0.2); }
+  .vote-btn.mission-2.selected { border-color: #6a9a4a; background: #6a9a4a; color: #fff; box-shadow: 0 3px 14px rgba(106,154,74,0.3); }
+  .vote-btn.mission-2.selected .dot { background: rgba(255,255,255,0.2); }
+  .vote-btn.mission-1.selected { border-color: #c4663a; background: #c4663a; box-shadow: 0 3px 14px rgba(196,102,58,0.3); }
+  .vote-btn.mission-1.selected .dot { background: rgba(255,255,255,0.2); }
+
+  .vote-btn.interest-3.selected { border-color: #1a5c8a; background: #1a5c8a; box-shadow: 0 3px 14px rgba(26,92,138,0.3); }
+  .vote-btn.interest-3.selected .dot { background: rgba(255,255,255,0.2); }
+  .vote-btn.interest-2.selected { border-color: #5a8aaa; background: #5a8aaa; color: #fff; box-shadow: 0 3px 14px rgba(90,138,170,0.3); }
+  .vote-btn.interest-2.selected .dot { background: rgba(255,255,255,0.2); }
+  .vote-btn.interest-1.selected { border-color: #c4663a; background: #c4663a; box-shadow: 0 3px 14px rgba(196,102,58,0.3); }
+  .vote-btn.interest-1.selected .dot { background: rgba(255,255,255,0.2); }
+
+  .vote-divider { height: 1px; background: rgba(201,168,76,0.15); margin: 18px 0; }
+
+  /* Nav */
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+
+  /* Thank you */
+  .thanks-icon { font-size: 64px; text-align: center; margin: 40px 0 20px; }
+  .thanks-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 8px;
+    color: var(--cream);
+  }
+  .thanks-sub { color: var(--muted); font-size: 14px; text-align: center; line-height: 1.7; margin-bottom: 24px; }
+  .waiting-note {
+    text-align: center; color: var(--muted); font-size: 12px;
+    padding: 16px; background: rgba(255,255,255,0.04);
+    border-radius: 10px; line-height: 1.6;
+  }
+
+  .footer {
+    text-align: center; color: var(--subtle); font-size: 10px;
+    margin-top: 32px; padding-top: 16px;
+    border-top: 1px solid rgba(201,168,76,0.12);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER (always visible) -->
+  <div class="header">
+    <div class="header-label">Porta Sophia &times; Stakeholder Meeting</div>
+    <div class="divider">
+      <div class="divider-line left"></div>
+      <span class="divider-icon">&#9884;</span>
+      <div class="divider-line right"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN: PASSCODE -->
+  <div id="screen-passcode" class="screen active">
+    <div style="text-align:center;">
+      <div class="passcode-icon">&#128274;</div>
+      <div class="passcode-title">Enter Meeting Code</div>
+      <p class="passcode-subtitle">This code will be shared during the meeting.</p>
+      <input type="text" class="passcode-input" id="passcode-input" placeholder="----" maxlength="4" inputmode="numeric" autocomplete="off">
+      <div class="passcode-error" id="passcode-error"></div>
+      <button class="btn-gold" id="btn-passcode" style="max-width:200px;margin:0 auto;">Enter &#8594;</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: INTRO -->
+  <div id="screen-intro" class="screen">
+    <div style="text-align:center;">
+      <div class="intro-title">Value to Usona</div>
+      <div class="intro-subtitle">Strategic Alignment Vote</div>
+      <p class="intro-desc">
+        As we present each of Porta Sophia's six impact categories, rate them on two dimensions: how well they support Usona's mission, and your personal interest in collaboration.
+      </p>
+    </div>
+
+    <div class="info-card">
+      <div class="info-row">
+        <span class="info-icon">&#127793;</span>
+        <div>
+          <div class="info-label">Mission Support</div>
+          <div class="info-desc">How well does this area support Usona's core mission?</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">&#129309;</span>
+        <div>
+          <div class="info-label">Collaboration Interest</div>
+          <div class="info-desc">How interested are you in learning more or collaborating here?</div>
+        </div>
+      </div>
+    </div>
+
+    <input type="text" class="name-input" id="voter-name" placeholder="Your name (optional)" maxlength="40">
+    <button class="btn-gold" id="btn-start">Begin Voting &#8594;</button>
+  </div>
+
+  <!-- SCREEN: VOTING -->
+  <div id="screen-voting" class="screen">
+    <div class="progress-bar">
+      <div class="progress-info">
+        <span class="progress-label" id="progress-label">Category 1 of 6</span>
+        <span class="progress-count" id="progress-count">0 complete</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:16.6%"></div>
+      </div>
+    </div>
+
+    <div id="category-area"></div>
+
+    <div class="vote-section">
+      <div class="vote-question mission">
+        <span>&#127793;</span> Mission Support
+      </div>
+      <div class="vote-options" id="mission-options"></div>
+
+      <div class="vote-divider"></div>
+
+      <div class="vote-question interest">
+        <span>&#129309;</span> Collaboration Interest
+      </div>
+      <div class="vote-options" id="interest-options"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-outline" id="btn-prev" style="flex:1">&#8592; Previous</button>
+      <button class="btn-gold" id="btn-next" style="flex:1.5">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: THANK YOU -->
+  <div id="screen-thanks" class="screen">
+    <div class="thanks-icon">&#127881;</div>
+    <div class="thanks-title">Thank You!</div>
+    <p class="thanks-sub">Your votes have been submitted. We'll review the results together shortly.</p>
+    <div class="waiting-note">
+      Results will be shown on the main screen during the meeting. Stay tuned!
+    </div>
+  </div>
+
+  <div class="footer">Porta Sophia &mdash; 5-Year Anniversary Stakeholder Meeting 2026</div>
+</div>
+
+<script type="module">
+// ── Firebase SDK (v9 compat) ──
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ══════════════════════════════════════════════════════════════════════
+// 🔧 FIREBASE CONFIG — Replace with your project's config
+// ══════════════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyA7XiyXQ1K9S94fGls4n45_olC-Ji4QvrA",
+  authDomain: "porta-sophia-5ya-voting-game.firebaseapp.com",
+  databaseURL: "https://porta-sophia-5ya-voting-game-default-rtdb.firebaseio.com",
+  projectId: "porta-sophia-5ya-voting-game",
+  storageBucket: "porta-sophia-5ya-voting-game.firebasestorage.app",
+  messagingSenderId: "863272107242",
+  appId: "1:863272107242:web:47d7d0516c8c08e674ab93",
+  measurementId: "G-3KCG1C7ECD"
+};
+// ══════════════════════════════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ── CATEGORIES ──
+const CATEGORIES = [
+  { id: "global-authority", emoji: "\u{1F30D}", name: "Global Authority & Standards",
+    desc: "Establishing Porta Sophia as the global authority on psychedelic IP through USPTO examiner training, AIPPI GRTK Committee membership, and international conference networks." },
+  { id: "thought-leadership", emoji: "\u{1F4DA}", name: "Thought Leadership",
+    desc: "Peer-reviewed publications shaping how patents are challenged, including the Inherency paper, psilocin review, and 5-MeO-DMT manuscript." },
+  { id: "state-policy", emoji: "\u{1F3DB}", name: "Market Access Protection (State Policy)",
+    desc: "Shaping U.S. regulatory landscapes to ensure equitable, product-agnostic market access across state-legal psilocybin markets post-FDA approval." },
+  { id: "prior-art", emoji: "\u{1F4BC}", name: "Prior Art Services & Sustainability",
+    desc: "Scaling revenue-generating prior art search and analysis services for companies, researchers, and legal teams navigating psychedelic IP." },
+  { id: "indigenous", emoji: "\u{1F33F}", name: "Indigenous Awareness & TK Protection",
+    desc: "Supporting the global movement to integrate Traditional Knowledge protections into IP frameworks, preventing biopiracy of ancestral plant medicines." },
+  { id: "patent-quality", emoji: "\u{1F512}", name: "Protecting the Public Domain (Patent Quality)",
+    desc: "Challenging overly broad patents through Third-Party Submissions, Inter Partes Reviews, and international oppositions to keep the IP landscape competitive." },
+];
+
+const MISSION_OPTS = [
+  { value: 3, label: "Deeply Aligned", cls: "mission-3" },
+  { value: 2, label: "Somewhat Aligned", cls: "mission-2" },
+  { value: 1, label: "Not Aligned", cls: "mission-1" },
+];
+const INTEREST_OPTS = [
+  { value: 3, label: "Very Interested", cls: "interest-3" },
+  { value: 2, label: "Somewhat Curious", cls: "interest-2" },
+  { value: 1, label: "Not Yet", cls: "interest-1" },
+];
+
+// ── STATE ──
+let currentIdx = 0;
+let votes = {}; // { catId: { mission: 1-3, interest: 1-3 } }
+
+// ── DOM ──
+const $ = id => document.getElementById(id);
+const screens = document.querySelectorAll('.screen');
+function showScreen(id) {
+  screens.forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+// ── RENDER ──
+function renderCategory() {
+  const cat = CATEGORIES[currentIdx];
+  const v = votes[cat.id] || {};
+  const totalDone = CATEGORIES.filter(c => {
+    const cv = votes[c.id]; return cv && cv.mission && cv.interest;
+  }).length;
+
+  $('progress-label').textContent = `Category ${currentIdx + 1} of ${CATEGORIES.length}`;
+  $('progress-count').textContent = `${totalDone} complete`;
+  $('progress-fill').style.width = `${((currentIdx + 1) / CATEGORIES.length) * 100}%`;
+
+  $('category-area').innerHTML = `
+    <div class="category-card">
+      <div class="cat-header">
+        <div class="cat-emoji">${cat.emoji}</div>
+        <div>
+          <div class="cat-area-label">Impact Category ${currentIdx + 1}</div>
+          <div class="cat-name">${cat.name}</div>
+        </div>
+      </div>
+      <div class="cat-divider"></div>
+      <div class="cat-desc-label">What We Do</div>
+      <div class="cat-desc">${cat.desc}</div>
+    </div>
+  `;
+
+  // Mission options
+  $('mission-options').innerHTML = MISSION_OPTS.map(opt => `
+    <button class="vote-btn ${opt.cls} ${v.mission === opt.value ? 'selected' : ''}"
+      data-type="mission" data-value="${opt.value}">
+      <div class="dot"></div>
+      ${opt.label}
+    </button>
+  `).join('');
+
+  // Interest options
+  $('interest-options').innerHTML = INTEREST_OPTS.map(opt => `
+    <button class="vote-btn ${opt.cls} ${v.interest === opt.value ? 'selected' : ''}"
+      data-type="interest" data-value="${opt.value}">
+      <div class="dot"></div>
+      ${opt.label}
+    </button>
+  `).join('');
+
+  // Wire up clicks
+  document.querySelectorAll('.vote-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.type;
+      const val = parseInt(btn.dataset.value);
+      if (!votes[cat.id]) votes[cat.id] = {};
+      votes[cat.id][type] = val;
+      renderCategory();
+    });
+  });
+
+  // Nav buttons
+  $('btn-prev').style.opacity = currentIdx === 0 ? '0.3' : '1';
+  $('btn-prev').disabled = currentIdx === 0;
+
+  const catDone = v.mission && v.interest;
+  const allDone = CATEGORIES.every(c => {
+    const cv = votes[c.id]; return cv && cv.mission && cv.interest;
+  });
+
+  if (currentIdx < CATEGORIES.length - 1) {
+    $('btn-next').textContent = 'Next \u2192';
+    $('btn-next').disabled = !catDone;
+    $('btn-next').style.opacity = catDone ? '1' : '0.4';
+  } else {
+    $('btn-next').textContent = allDone ? 'Submit Votes \u2192' : `${CATEGORIES.length - totalDone} remaining`;
+    $('btn-next').disabled = !allDone;
+    $('btn-next').style.opacity = allDone ? '1' : '0.4';
+  }
+}
+
+// ── SUBMIT ──
+function submitVotes() {
+  // Show thank you screen immediately — don't wait for Firebase
+  showScreen('screen-thanks');
+
+  const name = $('voter-name').value.trim() || 'Anonymous';
+  const payload = { name, timestamp: Date.now(), votes: {} };
+  CATEGORIES.forEach(cat => {
+    const v = votes[cat.id] || {};
+    payload.votes[cat.id] = { mission: v.mission || 0, interest: v.interest || 0 };
+  });
+
+  // Send votes to Firebase in the background
+  try {
+    const votesRef = ref(db, 'votes');
+    const newRef = push(votesRef);
+    set(newRef, payload).catch(err => console.error('Firebase write error:', err));
+  } catch (err) {
+    console.error('Firebase error:', err);
+  }
+}
+
+// ── PASSCODE ──
+const PASSCODE = '2026';
+$('btn-passcode').addEventListener('click', () => {
+  const input = $('passcode-input').value.trim();
+  if (input === PASSCODE) {
+    $('passcode-error').textContent = '';
+    showScreen('screen-intro');
+  } else {
+    $('passcode-error').textContent = 'Incorrect code. Please try again.';
+    $('passcode-input').value = '';
+    $('passcode-input').focus();
+  }
+});
+$('passcode-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('btn-passcode').click();
+});
+
+// ── EVENTS ──
+$('btn-start').addEventListener('click', () => {
+  showScreen('screen-voting');
+  renderCategory();
+});
+
+$('btn-prev').addEventListener('click', () => {
+  if (currentIdx > 0) { currentIdx--; renderCategory(); }
+});
+
+$('btn-next').addEventListener('click', () => {
+  const cat = CATEGORIES[currentIdx];
+  const v = votes[cat.id] || {};
+  if (!(v.mission && v.interest)) return;
+
+  if (currentIdx < CATEGORIES.length - 1) {
+    currentIdx++;
+    renderCategory();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    submitVotes();
+  }
+});
+</script>
+
+</body>
+</html>

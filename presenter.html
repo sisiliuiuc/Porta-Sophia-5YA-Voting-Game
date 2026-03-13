@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porta Sophia — Live Results (Presenter View)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --dark: #0c1a10; --mid: #152d1f; --rich: #1e4230;
+    --gold: #c9a84c; --gold-light: #e2c06a; --gold-dim: #8f6e28;
+    --cream: #fdf8ee; --muted: rgba(253,248,238,0.65); --subtle: rgba(253,248,238,0.38);
+    --green: #4aaa72; --green-dark: #1a7a3a;
+    --blue: #5a9ec9; --blue-dark: #1a5c8a;
+    --red: #c4663a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--mid) 0%, var(--dark) 55%, #070f09 100%);
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--cream); -webkit-font-smoothing: antialiased;
+    padding: 32px 40px;
+  }
+
+  .header {
+    text-align: center; margin-bottom: 28px;
+  }
+  .header-label {
+    font-size: 10px; letter-spacing: 3.5px; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 6px;
+  }
+  .divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0; }
+  .divider-line { height: 1px; flex: 1; max-width: 80px; }
+  .divider-line.left { background: linear-gradient(to right, transparent, var(--gold-dim)); }
+  .divider-line.right { background: linear-gradient(to left, transparent, var(--gold-dim)); }
+  .divider-icon { color: var(--gold); font-size: 16px; }
+
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 36px; font-weight: 700; margin: 8px 0 4px;
+  }
+  .subtitle {
+    color: var(--gold); font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px; letter-spacing: 0.5px;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex; gap: 16px; justify-content: center; margin: 24px 0;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 12px; padding: 14px 24px; text-align: center;
+    min-width: 140px;
+  }
+  .stat-emoji { font-size: 24px; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-label {
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--subtle); line-height: 1.4;
+  }
+
+  /* Grid */
+  .categories-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .cat-card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(201,168,76,0.28);
+    border-radius: 14px; padding: 20px;
+    transition: all 0.3s;
+  }
+  .cat-card.highlight {
+    border-color: rgba(201,168,76,0.6);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .cat-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .cat-emoji { font-size: 28px; }
+  .cat-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 17px; font-weight: 700; color: var(--cream); flex: 1;
+  }
+  .cat-rank {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 10px;
+  }
+
+  /* Bars */
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bar-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+  .bar-track {
+    flex: 1; height: 10px; background: rgba(255,255,255,0.08);
+    border-radius: 6px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 6px; transition: width 0.8s ease;
+  }
+  .bar-fill.mission { background: linear-gradient(to right, #1a7a3a99, var(--green)); }
+  .bar-fill.interest { background: linear-gradient(to right, #1a5c8a99, var(--blue)); }
+  .bar-value { font-size: 12px; width: 42px; text-align: right; font-weight: 600; }
+  .bar-value.green { color: var(--green); }
+  .bar-value.blue { color: var(--blue); }
+
+  /* Quadrant badge */
+  .quadrant-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 8px; margin-top: 8px;
+    letter-spacing: 0.4px;
+  }
+
+  /* Voter list */
+  .voter-ticker {
+    max-width: 1100px; margin: 20px auto 0;
+    background: rgba(255,255,255,0.04); border-radius: 10px;
+    padding: 12px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .ticker-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; flex-shrink: 0;
+  }
+  .ticker-names { color: var(--muted); font-size: 13px; }
+
+  .footer {
+    text-align: center; color: var(--subtle); font-size: 10px;
+    margin-top: 28px;
+  }
+
+  .no-votes {
+    text-align: center; padding: 60px 0; color: var(--subtle); font-size: 15px;
+  }
+  .no-votes .big { font-size: 48px; margin-bottom: 16px; }
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Porta Sophia &times; Stakeholder Meeting</div>
+  <div class="divider">
+    <div class="divider-line left"></div>
+    <span class="divider-icon">&#9884;</span>
+    <div class="divider-line right"></div>
+  </div>
+  <h1>Live Alignment Results</h1>
+  <div class="subtitle">Real-Time Stakeholder Votes</div>
+</div>
+
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-card"><div class="stat-emoji">&#128499;</div><div class="stat-value gold" id="stat-voters">0</div><div class="stat-label">Total Voters</div></div>
+  <div class="stat-card"><div class="stat-emoji">&#127793;</div><div class="stat-value green" id="stat-mission">--</div><div class="stat-label">Avg Mission Support</div></div>
+  <div class="stat-card"><div class="stat-emoji">&#129309;</div><div class="stat-value blue" id="stat-interest">--</div><div class="stat-label">Avg Collab Interest</div></div>
+  <div class="stat-card"><div class="stat-emoji">&#129351;</div><div class="stat-value gold" id="stat-top">--</div><div class="stat-label">Top Category</div></div>
+</div>
+
+<div id="results-area">
+  <div class="no-votes">
+    <div class="big pulse">&#128499;</div>
+    Waiting for votes...<br>Ask participants to scan the QR code!
+  </div>
+</div>
+
+<div class="voter-ticker" id="voter-ticker" style="display:none">
+  <div class="ticker-label">Voters</div>
+  <div class="ticker-names" id="voter-names"></div>
+</div>
+
+<div class="footer">Porta Sophia &mdash; 5-Year Anniversary Stakeholder Meeting 2026</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ══════════════════════════════════════════════════════════════════════
+// 🔧 FIREBASE CONFIG — Replace with your project's config (same as voter page)
+// ══════════════════════════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyA7XiyXQ1K9S94fGls4n45_olC-Ji4QvrA",
+  authDomain: "porta-sophia-5ya-voting-game.firebaseapp.com",
+  databaseURL: "https://porta-sophia-5ya-voting-game-default-rtdb.firebaseio.com",
+  projectId: "porta-sophia-5ya-voting-game",
+  storageBucket: "porta-sophia-5ya-voting-game.firebasestorage.app",
+  messagingSenderId: "863272107242",
+  appId: "1:863272107242:web:47d7d0516c8c08e674ab93",
+  measurementId: "G-3KCG1C7ECD"
+};
+// ══════════════════════════════════════════════════════════════════════
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const CATEGORIES = [
+  { id: "global-authority", emoji: "\u{1F30D}", name: "Global Authority & Standards", short: "Global Authority" },
+  { id: "thought-leadership", emoji: "\u{1F4DA}", name: "Thought Leadership", short: "Thought Leadership" },
+  { id: "state-policy", emoji: "\u{1F3DB}", name: "Market Access Protection", short: "State Policy" },
+  { id: "prior-art", emoji: "\u{1F4BC}", name: "Prior Art Services", short: "Prior Art" },
+  { id: "indigenous", emoji: "\u{1F33F}", name: "Indigenous Awareness & TK", short: "Indigenous" },
+  { id: "patent-quality", emoji: "\u{1F512}", name: "Protecting the Public Domain", short: "Patent Quality" },
+];
+
+function quadrant(m, g) {
+  if (m >= 2 && g >= 2) return { label: "High Alignment \u00B7 High Interest", color: "#1a7a3a", bg: "rgba(26,122,58,0.12)" };
+  if (m >= 2 && g < 2)  return { label: "Mission Fit \u00B7 Awareness Gap", color: "#c9a84c", bg: "rgba(201,168,76,0.1)" };
+  if (m < 2  && g >= 2)  return { label: "Interest \u00B7 Mission Link Unclear", color: "#2878aa", bg: "rgba(40,120,170,0.1)" };
+  return { label: "Needs Deeper Connection", color: "#c4663a", bg: "rgba(196,102,58,0.1)" };
+}
+
+// Listen for real-time changes
+const votesRef = ref(db, 'votes');
+onValue(votesRef, (snapshot) => {
+  const data = snapshot.val();
+  if (!data) return;
+
+  const allVotes = Object.values(data);
+  const count = allVotes.length;
+  const names = allVotes.map(v => v.name || 'Anonymous');
+
+  // Aggregate
+  const agg = {};
+  CATEGORIES.forEach(c => { agg[c.id] = { missionSum: 0, interestSum: 0, count: 0 }; });
+
+  allVotes.forEach(voter => {
+    if (!voter.votes) return;
+    Object.keys(voter.votes).forEach(catId => {
+      if (agg[catId]) {
+        agg[catId].missionSum += voter.votes[catId].mission || 0;
+        agg[catId].interestSum += voter.votes[catId].interest || 0;
+        agg[catId].count++;
+      }
+    });
+  });
+
+  // Compute averages and sort
+  const scored = CATEGORIES.map(c => {
+    const a = agg[c.id];
+    const n = a.count || 1;
+    const mAvg = a.missionSum / n;
+    const iAvg = a.interestSum / n;
+    return { ...c, mission: mAvg, interest: iAvg, combined: mAvg + iAvg };
+  }).sort((a, b) => b.combined - a.combined);
+
+  const overallM = (scored.reduce((s, c) => s + c.mission, 0) / CATEGORIES.length).toFixed(1);
+  const overallI = (scored.reduce((s, c) => s + c.interest, 0) / CATEGORIES.length).toFixed(1);
+
+  // Update stats
+  document.getElementById('stat-voters').textContent = count;
+  document.getElementById('stat-mission').textContent = overallM + ' / 3';
+  document.getElementById('stat-interest').textContent = overallI + ' / 3';
+  document.getElementById('stat-top').textContent = scored[0].short;
+
+  // Render grid
+  document.getElementById('results-area').innerHTML = `
+    <div class="categories-grid">
+      ${scored.map((cat, i) => {
+        const q = quadrant(cat.mission, cat.interest);
+        return `
+          <div class="cat-card ${i === 0 ? 'highlight' : ''}">
+            <div class="cat-top">
+              <div class="cat-emoji">${cat.emoji}</div>
+              <div class="cat-name">${cat.name}</div>
+              ${i === 0 ? '<span style="font-size:20px">&#129351;</span>' : ''}
+            </div>
+            <div class="bar-row">
+              <div class="bar-icon">&#127793;</div>
+              <div class="bar-track"><div class="bar-fill mission" style="width:${(cat.mission / 3 * 100).toFixed(1)}%"></div></div>
+              <div class="bar-value green">${cat.mission.toFixed(1)}</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-icon">&#129309;</div>
+              <div class="bar-track"><div class="bar-fill interest" style="width:${(cat.interest / 3 * 100).toFixed(1)}%"></div></div>
+              <div class="bar-value blue">${cat.interest.toFixed(1)}</div>
+            </div>
+            <div class="quadrant-badge" style="color:${q.color};background:${q.bg};border:1px solid ${q.color}44">${q.label}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // Voter ticker
+  if (count > 0) {
+    document.getElementById('voter-ticker').style.display = 'flex';
+    document.getElementById('voter-names').textContent = names.join(' \u00B7 ');
+  }
+});
+</script>
+
+</body>
+</html>
